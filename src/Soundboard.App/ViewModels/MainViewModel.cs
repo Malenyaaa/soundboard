@@ -2001,6 +2001,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _hotkeys.Set(tile.OwnerId, gesture);
         ScheduleSave();
         RefreshHotkeyViews();
+        if (gesture is { BlocksTyping: not TypingBlock.None }) tile.IsIssueOpen = true; // say it right when chosen
     }
 
     private void SetFunctionHotkey(FunctionKeyViewModel f, HotkeyGesture? gesture)
@@ -2089,6 +2090,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                     tile.HotkeyStateText = b.Gesture is null ? L.Get("Key.StateNone")
                         : HotkeysPaused ? L.Get("Key.StatePaused")
                         : "";
+                    if (g is { } typed && typed.BlocksTyping != TypingBlock.None)
+                    {
+                        // Allowed, but said: the key is gone from typing everywhere while the app runs.
+                        issue = () => TypingWarning(typed);
+                        action = T("Action.OtherKey");
+                        fix = () => BeginKeyCapture(tile);
+                    }
                     break;
             }
             tile.SetKeyIssue(issue, action, fix);
@@ -2103,6 +2111,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             : active == 0 ? L.Get("Status.KeysNone")
             : L.Count("Status.Keys", active);
     }
+
+    /// <summary>Warning for a key that RegisterHotKey would swallow while typing in every program.</summary>
+    private static string TypingWarning(HotkeyGesture g) =>
+        L.F(g.BlocksTyping == TypingBlock.AltGr ? "Key.BlocksAltGr" : "Key.BlocksTyping", g.Display);
 
     /// <summary>State of one function key row; a key held by another program also gets a notice with the way out.</summary>
     private void RefreshFunctionKey(FunctionKeyViewModel f, ref int problems)
@@ -2132,6 +2144,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             ClearNotice(noticeKey);
             f.SetProblem(null, null, null);
             f.HotkeyStateText = g is null ? L.Get("Key.StateNone") : HotkeysPaused ? L.Get("Key.StatePaused") : "";
+            // Allowed, but said (not counted as a problem): the key is gone from typing everywhere.
+            if (g is { } typed && typed.BlocksTyping != TypingBlock.None)
+                f.SetProblem(TypingWarning(typed), L.Get("Action.OtherKey"), () => BeginKeyCapture(f));
         }
         if (_refusedKeys.TryGetValue(f.OwnerId, out var refused))
             f.SetProblem(refused(), L.Get("Action.OtherKey"), () => BeginKeyCapture(f));

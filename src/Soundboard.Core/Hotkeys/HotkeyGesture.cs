@@ -13,6 +13,16 @@ public enum HotkeyModifiers
     Win = 8,
 }
 
+/// <summary>Whether a hotkey would take a key or character away from typing (see <see cref="HotkeyGesture.BlocksTyping"/>).</summary>
+public enum TypingBlock
+{
+    None,
+    /// <summary>A typing key without Ctrl, Alt or Win.</summary>
+    NoModifier,
+    /// <summary>Ctrl+Alt on a typing key, which is AltGr on many layouts.</summary>
+    AltGr,
+}
+
 /// <summary>
 /// A global key combination: modifiers + one Windows virtual-key code.
 /// Stored as text like "Ctrl+Alt+NumPad1" (stable English tokens); shown in the language of the interface.
@@ -101,6 +111,39 @@ public readonly record struct HotkeyGesture(HotkeyModifiers Modifiers, int Virtu
         0x0D or 0x1B or 0x09 or 0x08 or 0x14 or 0x90 => false, // Enter, Esc, Tab, Backspace, CapsLock, NumLock
         _ => vk is > 0 and < 256,
     };
+
+    /// <summary>
+    /// Keys that write or move the cursor while typing: letters, digits, space, punctuation
+    /// (the OEM keys, layout-dependent) and the cursor/navigation block. The numpad, F-keys,
+    /// Pause, Scroll Lock and Print are not in it: they are the usual soundboard keys.
+    /// </summary>
+    public static bool IsTypingKey(int vk) =>
+        vk is >= 0x30 and <= 0x39 // 0-9
+        or >= 0x41 and <= 0x5A // A-Z
+        or 0x20 // Space
+        or >= 0x21 and <= 0x28 // PageUp, PageDown, End, Home, arrows
+        or 0x2E // Delete
+        or >= 0xBA and <= 0xC0 // ; = , - . / ` and the German Ü + # - . Ö
+        or >= 0xDB and <= 0xDF // [ \ ] ' and ß ´ Ä ^
+        or 0xE2; // < > | on the German keyboard
+
+    /// <summary>
+    /// Why this key would be missing while typing in any program, or null if it is fine.
+    /// A global hotkey swallows its key everywhere, so a typing key needs Ctrl, Alt or Win
+    /// (Shift alone still types: it would only take the capital letter). Ctrl+Alt alone is
+    /// AltGr on many layouts (German @ € µ { [ ] } \ ~ |) and would take those characters.
+    /// </summary>
+    public TypingBlock BlocksTyping
+    {
+        get
+        {
+            if (!IsTypingKey(VirtualKey)) return TypingBlock.None;
+            var strong = Modifiers & (HotkeyModifiers.Ctrl | HotkeyModifiers.Alt | HotkeyModifiers.Win);
+            if (strong == HotkeyModifiers.None) return TypingBlock.NoModifier;
+            if (Modifiers == (HotkeyModifiers.Ctrl | HotkeyModifiers.Alt)) return TypingBlock.AltGr;
+            return TypingBlock.None;
+        }
+    }
 
     /// <summary>Numpad keys in the order they are suggested: Num 1 … Num 9, Num 0.</summary>
     public static IEnumerable<HotkeyGesture> NumpadSuggestions()

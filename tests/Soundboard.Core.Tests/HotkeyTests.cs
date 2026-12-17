@@ -40,6 +40,29 @@ public sealed class HotkeyTests
     }
 
     [TestMethod]
+    public void Typing_keys_without_ctrl_alt_win_are_flagged()
+    {
+        static TypingBlock B(string token) => HotkeyGesture.Parse(token)!.Value.BlocksTyping;
+        Assert.AreEqual(TypingBlock.NoModifier, B("M"), "plain M swallows every m");
+        Assert.AreEqual(TypingBlock.NoModifier, B("Shift+M"), "Shift alone still types (capital M)");
+        Assert.AreEqual(TypingBlock.NoModifier, B("D5"));
+        Assert.AreEqual(TypingBlock.NoModifier, B("Space"));
+        Assert.AreEqual(TypingBlock.NoModifier, B("Left"));
+        Assert.AreEqual(TypingBlock.NoModifier, B("VKBA"), "punctuation (OEM) key");
+        Assert.AreEqual(TypingBlock.NoModifier, B("VKE2"), "German < > |");
+        Assert.AreEqual(TypingBlock.AltGr, B("Ctrl+Alt+Q"), "AltGr+Q is @ on German keyboards");
+        Assert.AreEqual(TypingBlock.None, B("Ctrl+M"));
+        Assert.AreEqual(TypingBlock.None, B("Alt+M"));
+        Assert.AreEqual(TypingBlock.None, B("Win+M"));
+        Assert.AreEqual(TypingBlock.None, B("Ctrl+Alt+Shift+D1"), "the suggested pad keys stay fine");
+        Assert.AreEqual(TypingBlock.None, B("NumPad1"), "numpad stays the usual pad key");
+        Assert.AreEqual(TypingBlock.None, B("F8"));
+        Assert.AreEqual(TypingBlock.None, B("Pause"));
+        foreach (var g in HotkeyGesture.Suggestions(numpadSeen: true))
+            Assert.AreEqual(TypingBlock.None, g.BlocksTyping, $"suggestion {g} must not warn");
+    }
+
+    [TestMethod]
     public void Numpad_suggestions_start_with_num1()
     {
         var first = HotkeyGesture.NumpadSuggestions().Take(10).Select(g => g.Display).ToList();

@@ -495,6 +495,8 @@ Entf: Taste löschen</value></data>
   <data name="Keys.StopAll" xml:space="preserve"><value>Alle Sounds stoppen</value></data>
   <data name="Keys.NumLockHint" xml:space="preserve"><value>Num-Tasten liefern „Num 1“ usw. nur bei eingeschaltetem NumLock.</value></data>
   <data name="Keys.FunctionTaken" xml:space="preserve"><value>{0} gehört schon zu „{1}“ und bleibt dort. Wähle eine andere Taste.</value></data>
+  <data name="Key.BlocksTyping" xml:space="preserve"><value>Geht, aber solange das Soundboard läuft, fehlt {0} beim Tippen in jedem Programm. Mit Strg, Alt oder Win davor passiert das nicht.</value></data>
+  <data name="Key.BlocksAltGr" xml:space="preserve"><value>Geht, aber {0} ist auf vielen Tastaturen AltGr: Solange das Soundboard läuft, fehlt das AltGr-Zeichen dieser Taste (etwa @ € µ) in jedem Programm.</value></data>
   <data name="Key.IsFunctionKey" xml:space="preserve"><value>{0} ist schon die Taste für „{1}“. Wähle für dieses Pad eine andere Taste.</value></data>
   <data name="Pad.Colour" xml:space="preserve"><value>Farbe</value></data>
   <data name="Pad.Picture" xml:space="preserve"><value>Bild</value></data>

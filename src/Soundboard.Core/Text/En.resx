@@ -495,6 +495,8 @@ Delete: remove key</value></data>
   <data name="Keys.StopAll" xml:space="preserve"><value>Stop all sounds</value></data>
   <data name="Keys.NumLockHint" xml:space="preserve"><value>Num keys give “Num 1” and so on only with Num Lock on.</value></data>
   <data name="Keys.FunctionTaken" xml:space="preserve"><value>{0} already belongs to “{1}”, so it stays where it is. Choose another key.</value></data>
+  <data name="Key.BlocksTyping" xml:space="preserve"><value>Works, but while Soundboard runs, {0} is missing when you type in any program. Add Ctrl, Alt or Win to keep it.</value></data>
+  <data name="Key.BlocksAltGr" xml:space="preserve"><value>Works, but on many keyboards {0} is AltGr: while Soundboard runs, that key’s AltGr character (such as @ € µ) is missing in every program.</value></data>
   <data name="Key.IsFunctionKey" xml:space="preserve"><value>{0} is already the key for “{1}”. Choose another key for this pad.</value></data>
   <data name="Pad.Colour" xml:space="preserve"><value>Colour</value></data>
   <data name="Pad.Picture" xml:space="preserve"><value>Picture</value></data>
